@@ -15,7 +15,7 @@
 #   bash tests/ps/ps_option_test.sh [SYSTOP_BIN] [DURATION]
 #
 # Defaults:
-#   SYSTOP_BIN = target/x86_64-unknown-linux-musl/release/systop
+#   SYSTOP_BIN = target/release/systop
 #   DURATION   = 6 (seconds of daemon sampling)
 #
 # Requires: ability to run systop daemon (raises CAP via sudo -n if needed).
@@ -27,7 +27,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
-SYSTOP_BIN="${1:-$REPO_ROOT/target/x86_64-unknown-linux-musl/release/systop}"
+SYSTOP_BIN="${1:-$REPO_ROOT/target/release/systop}"
 DURATION="${2:-6}"
 
 if [[ ! -x "$SYSTOP_BIN" ]]; then

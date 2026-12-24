@@ -18,3 +18,4 @@
 # Local test artifacts
 /tests/convert-perf/.last_run
 /tests/dwarf/dwarf_test
+*.o

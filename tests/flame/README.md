@@ -14,7 +14,7 @@ perf script | stackcollapse-perf.pl | flamegraph.pl > out.svg
 
 ```bash
 # 编译（若不是最新）
-cargo build --release --target x86_64-unknown-linux-musl
+cargo build --release
 
 bash tests/flame/flame_diff_test.sh
 
@@ -223,7 +223,7 @@ ext:    y1 = (H0+E) - (ypad2+E) - (d+1)*fh + pad   <- 完全相等
 ```bash
 cd /path/to/systop
 R=tests/flame/reference
-BIN=target/x86_64-unknown-linux-musl/release/systop
+BIN=target/release/systop
 
 # stage 1
 perl $R/stackcollapse-perf.pl --kernel my.script > /tmp/p.folded

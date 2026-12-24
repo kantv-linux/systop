@@ -66,7 +66,7 @@ main → libc_call_chain → malloc → ... → hot_loop            (经 libc �
 
 ```bash
 # 1) 先编译 systop
-cargo build --release --target x86_64-unknown-linux-musl
+cargo build --release
 
 # 2) 运行测试
 bash tests/dwarf/dwarf_unwind_test.sh
@@ -79,7 +79,7 @@ bash tests/dwarf/dwarf_unwind_test.sh /path/to/systop 15
 
 | 位置参数 | 说明 | 默认值 |
 |:---|:---|:---|
-| `$1` | systop 二进制路径 | `target/x86_64-unknown-linux-musl/release/systop` |
+| `$1` | systop 二进制路径 | `target/release/systop` |
 | `$2` | 单实验采样时长（秒） | `10` |
 
 ### 权限要求

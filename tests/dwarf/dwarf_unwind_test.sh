@@ -12,7 +12,7 @@
 # Usage:
 #   bash tests/dwarf/dwarf_unwind_test.sh [SYSTOP_BIN] [DURATION]
 # Defaults:
-#   SYSTOP_BIN = target/x86_64-unknown-linux-musl/release/systop
+#   SYSTOP_BIN = target/release/systop
 #   DURATION   = 10 (seconds of per-experiment sampling)
 
 set -uo pipefail
@@ -22,7 +22,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
-SYSTOP_BIN="${1:-$REPO_ROOT/target/x86_64-unknown-linux-musl/release/systop}"
+SYSTOP_BIN="${1:-$REPO_ROOT/target/release/systop}"
 DURATION="${2:-10}"
 
 FIXTURE_SRC="$SCRIPT_DIR/dwarf_test.c"

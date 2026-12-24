@@ -6,7 +6,7 @@
 
 从[首页](../../README.zh-CN.md#快速开始)下载与你的 Linux 架构匹配的静态二进制。可直接运行 `./systop`，也可用 `sudo install -m 755 systop /usr/local/bin/systop` 安装到 `PATH`。下文假定使用后者，并从仓库根目录运行配置示例。
 
-从源码构建需要 Rust 1.88+、C11 编译器和目标架构的 musl 工具链；CentOS 7 自带的 GCC 4.8.5 不能直接构建 `mimalloc`。`make release` 默认目标为 x86_64；构建其他目标时显式指定，例如 `make release TARGET_TRIPLE=aarch64-unknown-linux-musl`。静态产物位于 `target/<triple>/release/systop`。
+从源码构建需要 Rust 1.88+ 和 C11 编译器；CentOS 7 自带的 GCC 4.8.5 不能直接构建 `mimalloc`。`make release` 使用宿主 x86_64 工具链构建，产物位于 `target/release/systop`。
 
 | 能力 | 条件 |
 |---|---|

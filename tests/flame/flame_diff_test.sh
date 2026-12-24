@@ -33,7 +33,7 @@ REPO_ROOT="$(cd "$TEST_DIR/../.." && pwd)"
 SYSTOP_BIN="${1:-}"
 if [[ -z "$SYSTOP_BIN" ]]; then
     for cand in \
-        "$REPO_ROOT/target/x86_64-unknown-linux-musl/release/systop" \
+        "$REPO_ROOT/target/release/systop" \
         "$REPO_ROOT/target/release/systop"; do
         [[ -x "$cand" ]] && SYSTOP_BIN="$cand" && break
     done
@@ -49,7 +49,7 @@ skip() { echo "  ${YLW}SKIP${RST} $*"; ((skip_n++)); }
 
 if [[ -z "$SYSTOP_BIN" || ! -x "$SYSTOP_BIN" ]]; then
     echo "${RED}systop binary not found${RST} — build it first:" >&2
-    echo "  cargo build --release --target x86_64-unknown-linux-musl" >&2
+    echo "  cargo build --release" >&2
     echo "or pass the path: $0 /path/to/systop" >&2
     exit 2
 fi

@@ -54,8 +54,8 @@
 ## 使用方法
 
 ```bash
-# 先编译 systop（默认 musl release target）
-cargo build --release --target x86_64-unknown-linux-musl
+# 先编译 systop
+cargo build --release
 
 # 执行测试（无需参数）
 bash tests/ps/ps_option_test.sh
@@ -68,7 +68,7 @@ bash tests/ps/ps_option_test.sh /path/to/systop 10
 
 | 位置参数 | 说明 | 默认值 |
 |:---|:---|:---|
-| `$1` | systop 二进制路径 | `target/x86_64-unknown-linux-musl/release/systop` |
+| `$1` | systop 二进制路径 | `target/release/systop` |
 | `$2` | daemon 采样时长（秒） | `6` |
 
 ### 权限要求

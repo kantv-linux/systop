@@ -114,7 +114,7 @@ bash tests/dwarf/dwarf_unwind_test.sh /path/to/systop 15
 
 ```bash
 # 编译（若不是最新）
-cargo build --release --target x86_64-unknown-linux-musl
+cargo build --release
 
 # Sample 压测（60s，208 核全烧）
 sudo bash tests/perf/sample_stress.sh -d 60 -c config.toml -o /tmp/sample-stress-$(date +%s)
@@ -175,7 +175,7 @@ SVG 不做字节顺序比较是因为 `flamegraph.pl` 用 `each %Node` 输出帧
 
 ```bash
 # 需要 root + eBPF feature 编译
-cargo build --release --target x86_64-unknown-linux-musl --features ebpf
+cargo build --release --features ebpf
 
 sudo bash tests/verify_process_monitor.sh -d 30 -n 5000 -m perf
 sudo bash tests/verify_process_monitor.sh -d 30 -n 5000 -m bpftrace
@@ -233,7 +233,7 @@ systop pmu convert --from "$FROM"
 
 ```bash
 # 编译
-cargo build --release --target x86_64-unknown-linux-musl
+cargo build --release
 
 # 最快的功能检查（~30s each）
 bash tests/dwarf/dwarf_unwind_test.sh

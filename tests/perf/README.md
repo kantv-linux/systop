@@ -17,7 +17,7 @@
 
 | 工具 | 用途 | 安装 |
 |---|---|---|
-| `systop` | 被测二进制 | `cargo build --release --target x86_64-unknown-linux-musl` |
+| `systop` | 被测二进制 | `cargo build --release` |
 | `stress` | sample 压测 CPU 烧满 | `yum install -y stress` 或 `apt-get install stress` |
 | UnixBench | task event 压测 | `git clone https://github.com/kdlucas/byte-unixbench && make -C UnixBench/UnixBench` |
 | root 权限 | `perf_event_open` 需要 | `sudo` |
@@ -28,10 +28,10 @@
 
 ```bash
 # 编译 release 二进制
-cargo build --release --target x86_64-unknown-linux-musl
+cargo build --release
 
 # 放到 PATH 或用 -s 指定
-cp target/x86_64-unknown-linux-musl/release/systop /usr/local/bin/
+cp target/release/systop /usr/local/bin/
 
 # 准备 config.toml（位于脚本启动目录）
 ls config.toml

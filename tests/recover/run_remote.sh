@@ -2,7 +2,7 @@
 # tests/recover/run_remote.sh — drive recover_test.sh against a remote host.
 #
 # Steps:
-#   1. ensure local musl release binary is built
+#   1. ensure local release binary is built
 #   2. scp binary + recover_test.sh to remote
 #   3. ssh into remote and run recover_test.sh
 #   4. mirror the remote output back to stdout, propagate exit code
@@ -16,7 +16,7 @@ DURATION="${2:-5}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && cd .. && pwd)"
-LOCAL_BIN="$REPO_ROOT/target/x86_64-unknown-linux-musl/release/systop"
+LOCAL_BIN="$REPO_ROOT/target/release/systop"
 TEST_SCRIPT="$SCRIPT_DIR/recover_test.sh"
 REMOTE_DIR="/tmp/systop-recover"
 

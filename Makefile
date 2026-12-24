@@ -1,10 +1,8 @@
 .PHONY: all build release install clean test dead-code help bpf bpf-trigger bpf-latency bpf-taskstate
 
-# Development targets use the host toolchain; release/install pass --target
-# explicitly so the static musl artifact lands under target/<triple>/release.
-# Override for cross builds, e.g. `make install TARGET_TRIPLE=aarch64-unknown-linux-musl`.
-TARGET_TRIPLE ?= x86_64-unknown-linux-musl
-RELEASE_BIN := target/$(TARGET_TRIPLE)/release/systop
+# All builds use the host toolchain (x86_64). Release artifacts land in
+# target/release.
+RELEASE_BIN := target/release/systop
 
 # Default target
 all: release
@@ -57,9 +55,12 @@ bpf-kvm-exit:
 build:
 	cargo build
 
-# Release build (static musl artifact; dev targets use the host toolchain)
+# Release build (host x86_64 toolchain). The release profile keeps full DWARF
+# for crash symbolization, so strip the shipped artifact here. For an
+# unstripped binary use `cargo build --release` directly.
 release:
-	cargo build --release --target $(TARGET_TRIPLE)
+	cargo build --release
+	strip $(RELEASE_BIN)
 
 # Install to system (requires root)
 install: release

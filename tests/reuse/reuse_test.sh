@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../ps/common.sh
 . "$SCRIPT_DIR/../ps/common.sh"
 
-SYSTOP_BIN="${1:-$(pwd)/target/x86_64-unknown-linux-musl/release/systop}"
+SYSTOP_BIN="${1:-$(pwd)/target/release/systop}"
 DURATION="${2:-3}"
 
 if [[ ! -x "$SYSTOP_BIN" ]]; then

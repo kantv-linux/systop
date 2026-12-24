@@ -6,7 +6,7 @@
 
 Download the static binary for your Linux architecture from the [quick start](../../README.md#quick-start). Run `./systop` in place or use `sudo install -m 755 systop /usr/local/bin/systop` to put it on your `PATH`. The examples below assume the latter and use configuration files from the repository root.
 
-Building from source requires Rust 1.88+, a C11 compiler, and the musl toolchain for the target. The stock GCC 4.8.5 on CentOS 7 cannot build `mimalloc`. `make release` targets x86_64 by default; for another target use, for example, `make release TARGET_TRIPLE=aarch64-unknown-linux-musl`. The binary is written to `target/<triple>/release/systop`.
+Building from source requires Rust 1.88+ and a C11 compiler. The stock GCC 4.8.5 on CentOS 7 cannot build `mimalloc`. `make release` builds with the host x86_64 toolchain; the binary is written to `target/release/systop`.
 
 | Feature | Requirement |
 |---|---|

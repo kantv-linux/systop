@@ -46,7 +46,7 @@ with `tests/perf/task_event_stress.sh`.
 
 ```bash
 # 1) push latest binary
-scp target/x86_64-unknown-linux-musl/release/systop user@your-test-host:/tmp/systop
+scp target/release/systop user@your-test-host:/tmp/systop
 
 # 2) run
 bash tests/old/daemon_old.sh \
