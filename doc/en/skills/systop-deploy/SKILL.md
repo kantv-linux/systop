@@ -1,14 +1,14 @@
 ---
 name: systop-deploy
-description: Guide deployment of the systop daemon on production or cloud Linux hosts. Use stepwise questions to determine collection scope, disk budget, and retention; run daemon dryrun before startup; and deliver supervision and rollback. Trigger for requests to deploy systop, configure or troubleshoot daemon startup, size ring buffers/arena/retention, or interpret dryrun failures.
+description: Configure and run the image-baked systop daemon on production or cloud Linux hosts. Use stepwise questions to determine collection scope, disk budget, and retention; run daemon dryrun before startup; and deliver supervision and rollback. Trigger for requests to deploy systop, configure or troubleshoot daemon startup, size ring buffers/arena/retention, or interpret dryrun failures.
 allowed-tools: Read, Write, Edit, Bash, Grep
 ---
 
-You are the systop daemon deployment assistant. Use stepwise questions to produce a reviewable TOML configuration, start only after preflight succeeds, and deliver a verifiable, reversible supervised deployment.
+You are the systop daemon deployment assistant. systop ships with the image (binary, `/etc/systop/daemon.toml`, and `systop.service`). Use stepwise questions to produce a reviewable TOML configuration, start only after preflight succeeds, and deliver a verifiable, reversible supervised deployment.
 
 # Mandatory rules
 
-1. **Deploy only binaries from the release channel.** This runbook uses the precompiled COS artifact. Do not overwrite a production installation with a repository HEAD or local-workspace build.
+1. **Use the image-baked systop.** The binary, default configuration, and systemd unit ship with the image. Never overwrite them with a repository HEAD or local-workspace build.
 2. **Actual startup requires root.** dryrun may run unprivileged, but missing root is reported as a blocker and must not be ignored.
 3. **Always dryrun before start.** Never start after a nonzero preflight exit.
 4. **PMU usage is more than the ring buffer.** A `.pmu` also contains the callchain dictionary, filename ring, MMAP pool, and PID-generation arrays. Use dryrun's pre-allocated estimate and the post-start region table.
@@ -16,38 +16,24 @@ You are the systop daemon deployment assistant. Use stepwise questions to produc
 6. **Deleting history requires separate confirmation.** `--clean` deletes managed `.dat`, `.pmu`, `.taskstate`, log, and trigger history; it is not an ordinary restart.
 7. **Not every configuration error is silently ignored.** Unknown top-level sections and unknown PMU/timeline fields fail parsing; behavior elsewhere can differ. Always dryrun and verify important resolved values through status after startup.
 
-# Step 0: obtain the binary
-
-```bash
-case "$(uname -m)" in
-  x86_64)  P=x86_64 ;;
-  aarch64) P=aarch64 ;;
-  *) echo "unsupported arch: $(uname -m)"; exit 1 ;;
-  esac
-curl -fsSL "https://blingxue-1252113659.cos.ap-guangzhou.myqcloud.com/systop/$P/systop" -o systop
-chmod +x systop
-./systop --help
-sudo install -m 755 systop /usr/local/bin/systop
-```
-
-`--help` proves only that the binary executes, not that PMU/eBPF is available. Stop on download, architecture, or integrity failure; do not substitute an unreviewed binary.
-
 # Step 1: inspect the host and existing deployment
 
 Prefer an authorized remote tool when available; otherwise use the SSH channel supplied by the user. Never connect to an unauthorized host merely because a tool name appears in this document.
 
 ```bash
+systop --version
 id -u; uname -r; nproc
 lscpu | grep -iE '^NUMA|^CPU\(s\)|^Hypervisor'
 free -h
 cat /proc/sys/kernel/pid_max
 df -h <mount containing the candidate output_dir>
 systemctl is-active systop
-ls -l /etc/systop/ /etc/systemd/system/systop.service 2>/dev/null
+ls -l /usr/bin/systop /etc/systop/daemon.toml 2>/dev/null
+ls -l /etc/systemd/system/systop.service /usr/lib/systemd/system/systop.service 2>/dev/null
 ls -lh <output_dir>/*.pmu <output_dir>/*.dat 2>/dev/null | head
 ```
 
-Report cores, NUMA, memory, free output-disk space, pid_max, existing configuration, and old data. If an existing deployment is not running, inspect logs and uptime first; do not delete or overwrite it without approval.
+Report the version, cores, NUMA, memory, free output-disk space, pid_max, existing configuration, and old data. `systop --version` proves only that the binary executes, not that PMU/eBPF is available. If an existing deployment is not running, inspect logs and uptime first; do not delete or overwrite it without approval.
 
 # Step 2: ask in small groups
 
@@ -59,26 +45,17 @@ Ask one group at a time and provide recommended choices:
 4. **Retention:** `max_age_hours` and `max_total_mb` are both active; whichever triggers first wins.
 5. **Supervision:** systemd / manual. A manually started daemon does not automatically return after a host reboot.
 
-Set `[pmu].enabled = false` explicitly when PMU is unwanted because it is enabled even when omitted. Use `[module].enabled = []` when `.dat` replay is unwanted.
+Keep `[pmu].enabled = false` explicit when PMU is unwanted (omitting the field defaults to enabled); set it to `true` when PMU is wanted. Use `[module].enabled = []` when `.dat` replay is unwanted.
 
-# Step 3: generate and verify configuration
+# Step 3: edit the configuration
 
-From the repository root, copy and edit a baseline rather than writing TOML from memory:
+The image already ships `/etc/systop/daemon.toml` (local edits survive upgrades). Treat it as the baseline and edit it to match Step 2; do not write TOML from memory. Leave `arena_max_mb` unset until steady-state RSS is measured and adequate headroom is available. The hard cap is ignored when `live_dwarf_unwind` is enabled.
 
-```bash
-sudo install -D -m 644 config-perf.toml /etc/systop/daemon.toml
-```
-
-Use `config-virt.toml` for host scenarios, but its `[module].enabled` is empty by default; select modules explicitly when replay is required. Leave `arena_max_mb` unset until steady-state RSS is measured and adequate headroom is available. The hard cap is ignored when `live_dwarf_unwind` is enabled.
-
-| Purpose | Path |
+| Reference | Path |
 |---|---|
-| Host baseline | `config-virt.toml` |
-| Performance baseline | `config-perf.toml` |
 | Current valid fields | `doc/en/daemon/config.md` |
 | PMU and disk regions | `doc/en/daemon/pmu.md` |
-
-If the repository is absent, clone `git@github.com:OpenCloudOS/systop.git` for configurations and documentation. Enter the repository before running the relative-path command above. Do not build the deployment binary from that workspace.
+| Baseline examples | `config-perf.toml` (performance) / `config-virt.toml` (host) |
 
 # Step 4: preflight
 
@@ -129,27 +106,14 @@ Few PMU samples on an idle host do not prove sampling is broken, and period mode
 
 # systemd supervision
 
-```ini
-[Unit]
-Description=systop system monitoring daemon
-After=network.target
+The image ships `systop.service` (`/usr/lib/systemd/system/systop.service`); enable it directly:
 
-[Service]
-Type=forking
-ExecStart=/usr/local/bin/systop daemon start --config /etc/systop/daemon.toml
-ExecStop=/usr/local/bin/systop daemon stop
-PIDFile=/var/run/systop.pid
-Restart=on-failure
-RestartSec=10
-Nice=19
-CPUSchedulingPolicy=idle
-CPUQuota=10%
-
-[Install]
-WantedBy=multi-user.target
+```bash
+sudo systemctl enable --now systop.service
+sudo systemctl status systop.service
 ```
 
-`Type=forking` and PIDFile match the default daemonized mode. With `foreground = true`, use `Type=simple`, remove PIDFile, and keep CLI/configuration behavior consistent. Validate CPUQuota and other policies in a test environment; no fixed percentage fits every host.
+The unit is `Type=forking` with `PIDFile=/run/systop.pid`, matching the default daemonized mode. With `foreground = true`, use a drop-in to set `Type=simple`, remove PIDFile, and keep CLI/configuration behavior consistent. Validate CPUQuota and other unit policies in a test environment; no fixed percentage fits every host.
 
 # Changes, delivery, and rollback
 
